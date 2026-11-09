@@ -1,0 +1,50 @@
+:root {
+  --page: #f6f7f9;
+  --card: #ffffff;
+  --border: #e3e6eb;
+  --divider: #eef0f3;
+  --input-border: #d5d9e0;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #5b6472;
+  --brand: #3d4db7;
+  --brand-ink: #2b3a9e;
+  --brand-tint: #e8eeff;
+  --gain: #0f766e;
+  --gain-chip-bg: #e6f4f1;
+  --gain-chip-ink: #0b5d56;
+  --loss: #b42318;
+  --loss-chip-bg: #fdecea;
+  --loss-chip-ink: #9b1c12;
+  --sky: #38a3d1;
+  --amber: #d69e2e;
+  --slate-400: #94a3b8;
+  --benchmark: #6b7280;
+  --tooltip-bg: #0f172a;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-input-border: var(--input-border);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-tint: var(--brand-tint);
+  --color-gain: var(--gain);
+  --color-gain-chip-bg: var(--gain-chip-bg);
+  --color-gain-chip-ink: var(--gain-chip-ink);
+  --color-loss: var(--loss);
+  --color-loss-chip-bg: var(--loss-chip-bg);
+  --color-loss-chip-ink: var(--loss-chip-ink);
+  --color-sky: var(--sky);
+  --color-amber: var(--amber);
+  --color-slate-400: var(--slate-400);
+  --color-benchmark: var(--benchmark);
+  --color-tooltip-bg: var(--tooltip-bg);
+  --font-sans: Inter, system-ui, sans-serif;
+}

@@ -1,0 +1,11 @@
+# Folio: project rules
+- Stack: React 18 + TypeScript (strict), Vite, Tailwind, React Router, TanStack Query, Recharts.
+- All server data goes through hooks in `web/src/api/`. Components never call fetch directly.
+- Until the backend exists, those hooks return data from `web/src/mocks/`.
+- Money uses `formatINR()` (en-IN grouping, ₹). Percentages use one decimal place.
+- Gains: #0F766E. Losses: #B42318. Always add an arrow or sign, never color alone.
+- Brand: #3D4DB7. Page #F6F7F9, card #FFFFFF, border #E3E6EB, text #0F172A, muted #5B6472.
+- Font: Inter, tabular numbers. Card radius 12px.
+- Accessibility: semantic HTML, real buttons and links, 44px minimum touch targets, labelled inputs.
+- Build one screen at a time. Match the screenshot in `docs/design/` and `docs/DESIGN_SPEC.md`.
+- After each task: `npm run build` must pass. Update `docs/PROGRESS.md`.
