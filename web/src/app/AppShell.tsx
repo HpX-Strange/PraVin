@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import TransactionModalProvider from '../components/ui/TransactionModalProvider'
 
 const navigation = [
   { label: 'Dashboard', to: '/', end: true },
@@ -56,9 +57,11 @@ export default function AppShell() {
           ))}
         </nav>
       </aside>
-      <main className="min-w-0 flex-1 px-6 py-5" id="main-content">
+      <main className="min-w-0 flex-1 px-4 py-4 sm:px-6 sm:py-5" id="main-content">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4">
-          <Outlet />
+          <TransactionModalProvider>
+            <Outlet />
+          </TransactionModalProvider>
           <footer className="text-xs leading-4 text-muted">
             Sample data. Educational tool, not investment advice.
           </footer>

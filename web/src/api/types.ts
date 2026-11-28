@@ -26,6 +26,8 @@ export type Holding = {
   dayPct: number
 }
 
+export type HoldingAssetClass = 'All' | Holding['assetClass']
+
 export type Txn = {
   id: string
   date: string
@@ -35,6 +37,11 @@ export type Txn = {
   price: number
   fees: number
   amount: number
+}
+
+export type TransactionFilter = {
+  type: 'All' | Txn['type']
+  period: '90d' | 'year'
 }
 
 export type SeriesPoint = { date: string; portfolio: number; benchmark: number }
@@ -67,6 +74,34 @@ export type TradeSuggestion = {
   side: 'Buy' | 'Sell'
   amount: number
 }
+export type OptimizationStrategy = 'Maximum Sharpe' | 'Minimum volatility' | 'Hierarchical risk parity'
+export type OptimizationLookback = '1 year' | '3 years' | '5 years'
+export type OptimizeRequest = {
+  strategy: OptimizationStrategy
+  maxWeightPct: number
+  lookback: OptimizationLookback
+}
+export type FrontierCoordinate = { x: number; y: number }
+export type EfficientFrontier = {
+  curvePath: string
+  maxSharpe: FrontierCoordinate
+  current: FrontierCoordinate
+}
+export type OptimizeResult = {
+  frontier: EfficientFrontier
+  trades: TradeSuggestion[]
+}
+export type BacktestStrategy =
+  | 'Maximum Sharpe'
+  | 'Hierarchical risk parity'
+  | 'Equal weight'
+export type RebalanceFrequency = 'Quarterly' | 'Monthly' | 'Yearly'
+export type BacktestRequest = {
+  strategy: BacktestStrategy
+  rebalance: RebalanceFrequency
+  startingCapital: number
+  walkForward: boolean
+}
 export type BacktestRow = {
   strategy: string
   cagr: number
@@ -74,6 +109,17 @@ export type BacktestRow = {
   sharpe: number
   maxDrawdown: number
   finalValue: number
+}
+export type BacktestSeries = {
+  label: string
+  values: number[]
+  color: string
+  dashStyle?: 'solid' | 'dashed'
+  strokeWidth?: number
+}
+export type BacktestResult = {
+  series: BacktestSeries[]
+  rows: BacktestRow[]
 }
 export type WatchRow = Quote & { name: string; rangePos: number; alert?: string }
 export type AlertRule = {
@@ -83,6 +129,16 @@ export type AlertRule = {
   status: 'Triggered' | 'Watching'
   detail?: string
   enabled: boolean
+}
+export type AlertTrigger = { id: string; date: string; message: string }
+export type AlertPageData = { alerts: AlertRule[]; recentTriggers: AlertTrigger[] }
+export type AlertType = 'Price' | 'Concentration' | 'Drawdown' | 'Rebalance drift'
+export type NewAlertInput = {
+  type: AlertType
+  appliesTo: string
+  triggerWhen: string
+  notifyInApp: boolean
+  notifyEmail: boolean
 }
 export type ChatMessage = {
   role: 'user' | 'assistant'

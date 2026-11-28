@@ -18,7 +18,7 @@ export default function Button({
 
   return (
     <button
-      className={`inline-flex min-h-11 items-center justify-center rounded-lg px-4 text-sm leading-5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variantClass} ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center rounded-lg px-4 text-[14px] leading-5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variantClass} ${className}`}
       type="button"
       {...props}
     >

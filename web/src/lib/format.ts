@@ -3,10 +3,13 @@ const percentFormatter = new Intl.NumberFormat('en-US', {
   minimumFractionDigits: 1,
 })
 
-export function formatINR(amount: number): string {
+export function formatINR(
+  amount: number,
+  minimumFractionDigits: 0 | 1 | 2 = Number.isInteger(amount) ? 0 : 2,
+): string {
   const formattedAmount = new Intl.NumberFormat('en-IN', {
     maximumFractionDigits: 2,
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    minimumFractionDigits,
   }).format(Math.abs(amount))
   const sign = amount < 0 ? '−' : ''
 
@@ -34,5 +37,7 @@ export function formatDate(value: Date | string): string {
     month: 'short',
     timeZone: 'UTC',
     year: 'numeric',
-  }).format(date)
+  })
+    .format(date)
+    .replace('Sept', 'Sep')
 }

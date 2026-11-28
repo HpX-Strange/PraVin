@@ -1,8 +1,15 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppShell from './AppShell'
-import EmptyPage from './EmptyPage'
 import Providers from './Providers'
 import DashboardPage from '../features/dashboard/DashboardPage'
+import HoldingsPage from '../features/holdings/HoldingsPage'
+import TransactionsPage from '../features/transactions/TransactionsPage'
+import AnalyticsPage from '../features/analytics/AnalyticsPage'
+import OptimizerPage from '../features/optimizer/OptimizerPage'
+import BacktestPage from '../features/backtest/BacktestPage'
+import WatchlistPage from '../features/watchlist/WatchlistPage'
+import AlertsPage from '../features/alerts/AlertsPage'
+import AssistantPage from '../features/assistant/AssistantPage'
 
 export default function App() {
   return (
@@ -11,14 +18,14 @@ export default function App() {
         <Routes>
           <Route element={<AppShell />}>
             <Route element={<DashboardPage />} index />
-            <Route element={<EmptyPage page="holdings" />} path="holdings" />
-            <Route element={<EmptyPage page="transactions" />} path="transactions" />
-            <Route element={<EmptyPage page="analytics" />} path="analytics" />
-            <Route element={<EmptyPage page="optimizer" />} path="optimizer" />
-            <Route element={<EmptyPage page="backtest" />} path="backtest" />
-            <Route element={<EmptyPage page="watchlist" />} path="watchlist" />
-            <Route element={<EmptyPage page="alerts" />} path="alerts" />
-            <Route element={<EmptyPage page="assistant" />} path="assistant" />
+            <Route element={<HoldingsPage />} path="holdings" />
+            <Route element={<TransactionsPage />} path="transactions" />
+            <Route element={<AnalyticsPage />} path="analytics" />
+            <Route element={<OptimizerPage />} path="optimizer" />
+            <Route element={<BacktestPage />} path="backtest" />
+            <Route element={<WatchlistPage />} path="watchlist" />
+            <Route element={<AlertsPage />} path="alerts" />
+            <Route element={<AssistantPage />} path="assistant" />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAllocation } from '../../api/useAllocation'
 import { useHoldings } from '../../api/useHoldings'
 import { useMarketWatch } from '../../api/useMarketWatch'
@@ -12,9 +12,13 @@ import WeightBar from '../../components/charts/WeightBar'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
+import EmptyState from '../../components/ui/EmptyState'
+import ErrorState from '../../components/ui/ErrorState'
 import InitialsAvatar from '../../components/ui/InitialsAvatar'
 import KpiCard from '../../components/ui/KpiCard'
 import SegmentedTabs from '../../components/ui/SegmentedTabs'
+import Skeleton from '../../components/ui/Skeleton'
+import { useAddTransactionModal } from '../../components/ui/TransactionModalProvider'
 import type { Holding } from '../../api/types'
 import { formatINR, formatPct } from '../../lib/format'
 
@@ -36,17 +40,17 @@ function MarketPrice({ symbol, price }: { symbol: string; price: number }) {
 function DashboardLoading() {
   return (
     <div aria-label="Loading dashboard" className="flex flex-col gap-3" role="status">
-      <div className="h-11 animate-pulse rounded-lg bg-divider" />
+      <Skeleton className="h-11 rounded-lg" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div className="h-[122px] animate-pulse rounded-xl bg-divider" key={index} />
+          <Skeleton className="h-[122px]" key={index} />
         ))}
       </div>
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <div className="h-[322px] animate-pulse rounded-xl bg-divider lg:col-span-2" />
-        <div className="h-[322px] animate-pulse rounded-xl bg-divider" />
+        <Skeleton className="h-[322px] lg:col-span-2" />
+        <Skeleton className="h-[322px]" />
       </div>
-      <div className="h-[130px] animate-pulse rounded-xl bg-divider" />
+      <Skeleton className="h-[130px]" />
       <span className="sr-only">Loading dashboard data</span>
     </div>
   )
@@ -63,6 +67,9 @@ function HoldingName({ holding }: { holding: Holding }) {
 
 export default function DashboardPage() {
   const [range, setRange] = useState<PerformanceRange>('1Y')
+  const [assistantQuestion, setAssistantQuestion] = useState('')
+  const navigate = useNavigate()
+  const openTransactionModal = useAddTransactionModal()
   const summaryQuery = useSummary(portfolioId)
   const performanceQuery = usePerformance(portfolioId, range)
   const allocationQuery = useAllocation(portfolioId)
@@ -82,15 +89,13 @@ export default function DashboardPage() {
 
   if (queries.some((query) => query.isError)) {
     return (
-      <Card className="flex flex-col items-start gap-3" role="alert">
-        <p className="m-0 text-sm text-ink">Dashboard data could not be loaded.</p>
-        <Button
-          onClick={() => {
+      <Card>
+        <ErrorState
+          message="Dashboard data could not be loaded."
+          onRetry={() => {
             void Promise.all(queries.map((query) => query.refetch()))
           }}
-        >
-          Retry
-        </Button>
+        />
       </Card>
     )
   }
@@ -102,12 +107,31 @@ export default function DashboardPage() {
   const holdings = holdingsQuery.data
 
   if (!summary || !performance || !allocation || !marketWatch || !holdings) {
-    return null
+    return (
+      <Card>
+        <ErrorState
+          message="Dashboard data could not be loaded."
+          onRetry={() => {
+            void Promise.all(queries.map((query) => query.refetch()))
+          }}
+        />
+      </Card>
+    )
   }
 
   const topHoldings = [...holdings]
     .sort((left, right) => right.weightPct - left.weightPct)
     .slice(0, 5)
+
+  function submitAssistantQuestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const question = assistantQuestion.trim()
+    if (!question) {
+      return
+    }
+
+    navigate('/assistant', { state: { question } })
+  }
 
   const holdingColumns: DataTableColumn<Holding>[] = [
     {
@@ -166,7 +190,9 @@ export default function DashboardPage() {
             type="search"
           />
         </label>
-        <Button className="shrink-0">Add transaction</Button>
+        <Button className="shrink-0" onClick={openTransactionModal}>
+          Add transaction
+        </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -213,57 +239,89 @@ export default function DashboardPage() {
               value={range}
             />
           </div>
-          <LineChart
-            ariaLabel="Portfolio performance has risen 18.4 percent, outperforming Nifty 50 by 6.5 percentage points over one year"
-            data={performance}
-            totalValue={summary.totalValue}
-          />
-          <div className="mt-1 flex flex-wrap items-center gap-5 text-xs leading-4 text-muted">
-            <span className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="h-0.5 w-3 bg-brand" />
-              Portfolio {formatPct(summary.totalReturnPct, true)}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <span aria-hidden="true" className="h-0.5 w-3 border-t-2 border-dashed border-benchmark" />
-              Nifty 50 {formatPct(performance.at(-1)!.benchmark - 100, true)}
-            </span>
-          </div>
+          {performance.length > 0 ? (
+            <>
+              <LineChart
+                ariaLabel="Portfolio performance has risen 18.4 percent, outperforming Nifty 50 by 6.5 percentage points over one year"
+                data={performance}
+                totalValue={summary.totalValue}
+              />
+              <div className="mt-1 flex flex-wrap items-center gap-5 text-xs leading-4 text-muted">
+                <span className="inline-flex items-center gap-1">
+                  <span aria-hidden="true" className="h-0.5 w-3 bg-brand" />
+                  Portfolio {formatPct(summary.totalReturnPct, true)}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span aria-hidden="true" className="h-0.5 w-3 border-t-2 border-dashed border-benchmark" />
+                  Nifty 50 {formatPct(performance.at(-1)!.benchmark - 100, true)}
+                </span>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              actionLabel="Add transaction"
+              className="mt-4"
+              message="Performance data will appear after you add transactions."
+              onAction={openTransactionModal}
+            />
+          )}
         </Card>
 
         <Card className="flex min-h-[322px] flex-col">
           <h2 className="m-0 mb-1 text-[15px] leading-5 font-semibold text-ink">Allocation</h2>
-          <DonutChart data={allocation} />
-          <p className="mt-2 mb-0 text-[13px] leading-4 text-loss">
-            Technology is 34% of equity: above your 25% cap.
-          </p>
+          {allocation.length > 0 ? (
+            <>
+              <DonutChart data={allocation} />
+              <p className="mt-2 mb-0 text-[13px] leading-4 text-loss">
+                Technology is 34% of equity: above your 25% cap.
+              </p>
+            </>
+          ) : (
+            <EmptyState
+              actionLabel="Add transaction"
+              className="mt-4"
+              message="Allocation will appear after you add transactions."
+              onAction={openTransactionModal}
+            />
+          )}
         </Card>
       </div>
 
       <Card>
         <h2 className="m-0 mb-3 text-[15px] leading-5 font-semibold text-ink">Market watch</h2>
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-4 gap-y-3 p-0">
-          {marketWatch.map((quote) => (
-            <li className="flex min-w-0 items-center gap-2" key={quote.symbol}>
-              <InitialsAvatar initials={quote.initials} size={32} />
-              <div className="min-w-0 flex-1">
-                <p className="m-0 truncate text-xs leading-4 font-medium text-ink">{quote.symbol}</p>
-                <p
-                  className={`m-0 whitespace-nowrap text-xs leading-4 ${
-                    quote.dayPct >= 0 ? 'text-gain' : 'text-loss'
-                  }`}
-                >
-                  <MarketPrice price={quote.price} symbol={quote.symbol} />{' '}
-                  {deltaLabel(quote.dayPct)}
-                </p>
-              </div>
-              <Sparkline positive={quote.dayPct >= 0} values={quote.spark} />
+          {marketWatch.length > 0 ? (
+            marketWatch.map((quote) => (
+              <li className="flex min-w-0 items-center gap-2" key={quote.symbol}>
+                <InitialsAvatar initials={quote.initials} size={32} />
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 truncate text-xs leading-4 font-medium text-ink">{quote.symbol}</p>
+                  <p
+                    className={`m-0 whitespace-nowrap text-xs leading-4 ${
+                      quote.dayPct >= 0 ? 'text-gain' : 'text-loss'
+                    }`}
+                  >
+                    <MarketPrice price={quote.price} symbol={quote.symbol} />{' '}
+                    {deltaLabel(quote.dayPct)}
+                  </p>
+                </div>
+                <Sparkline positive={quote.dayPct >= 0} values={quote.spark} />
+              </li>
+            ))
+          ) : (
+            <li className="col-span-full">
+              <EmptyState
+                actionLabel="View watchlist"
+                onAction={() => navigate('/watchlist')}
+                message="No market quotes are available right now."
+              />
             </li>
-          ))}
+          )}
         </ul>
       </Card>
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <div className="mb-1 flex items-center justify-between">
             <h2 className="m-0 text-[15px] leading-5 font-semibold text-ink">Top holdings</h2>
             <Link className="min-h-11 inline-flex items-center text-[13px] text-brand-ink no-underline hover:underline" to="/holdings">
@@ -278,7 +336,11 @@ export default function DashboardPage() {
               rows={topHoldings}
             />
           ) : (
-            <p className="m-0 text-sm text-muted">No holdings yet. Add a transaction to get started.</p>
+            <EmptyState
+              actionLabel="Add transaction"
+              message="No holdings yet. Add a transaction to get started."
+              onAction={openTransactionModal}
+            />
           )}
         </Card>
 
@@ -294,17 +356,21 @@ export default function DashboardPage() {
             equity vs about 13% in the index.
             <p className="mt-1 mb-0 text-xs leading-4 text-muted">Source: risk engine, 1M attribution</p>
           </div>
-          <form className="mt-auto flex items-center gap-2 pt-3" onSubmit={(event) => event.preventDefault()}>
+          <form className="mt-auto flex items-center gap-2 pt-3" onSubmit={submitAssistantQuestion}>
             <label className="min-w-0 flex-1">
               <span className="sr-only">Ask about your portfolio</span>
               <input
                 aria-label="Ask about your portfolio"
                 className="min-h-11 w-full rounded-lg border border-input-border bg-card px-3 text-xs text-ink placeholder:text-muted"
+                onChange={(event) => setAssistantQuestion(event.target.value)}
                 placeholder="Ask about your portfolio"
                 type="text"
+                value={assistantQuestion}
               />
             </label>
-            <Button className="px-3">Send</Button>
+            <Button className="px-3" disabled={!assistantQuestion.trim()} type="submit">
+              Send
+            </Button>
           </form>
         </Card>
       </div>
