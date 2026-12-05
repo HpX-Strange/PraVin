@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { PORTFOLIO_ID } from '../../api/config'
 import { useHoldings } from '../../api/useHoldings'
 import type { Holding, HoldingAssetClass } from '../../api/types'
 import Button from '../../components/ui/Button'
@@ -12,7 +13,6 @@ import Skeleton from '../../components/ui/Skeleton'
 import { useAddTransactionModal } from '../../components/ui/TransactionModalProvider'
 import { formatINR, formatPct } from '../../lib/format'
 
-const portfolioId = 'long-term-growth'
 const assetClasses: readonly HoldingAssetClass[] = ['All', 'Equity', 'Debt', 'Gold', 'Cash']
 
 function deltaLabel(value: number): string {
@@ -90,7 +90,7 @@ export default function HoldingsPage() {
   const [assetClass, setAssetClass] = useState<HoldingAssetClass>('All')
   const [symbolFilter, setSymbolFilter] = useState('')
   const openTransactionModal = useAddTransactionModal()
-  const holdingsQuery = useHoldings(portfolioId, assetClass)
+  const holdingsQuery = useHoldings(PORTFOLIO_ID, assetClass)
 
   const filteredHoldings = useMemo(
     () =>

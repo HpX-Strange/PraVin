@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAllocation } from '../../api/useAllocation'
+import { PORTFOLIO_ID } from '../../api/config'
 import { useHoldings } from '../../api/useHoldings'
 import { useMarketWatch } from '../../api/useMarketWatch'
 import { usePerformance } from '../../api/usePerformance'
@@ -22,7 +23,6 @@ import { useAddTransactionModal } from '../../components/ui/TransactionModalProv
 import type { Holding } from '../../api/types'
 import { formatINR, formatPct } from '../../lib/format'
 
-const portfolioId = 'long-term-growth'
 const performanceRanges = ['1M', '6M', '1Y', '5Y'] as const
 type PerformanceRange = (typeof performanceRanges)[number]
 
@@ -70,11 +70,11 @@ export default function DashboardPage() {
   const [assistantQuestion, setAssistantQuestion] = useState('')
   const navigate = useNavigate()
   const openTransactionModal = useAddTransactionModal()
-  const summaryQuery = useSummary(portfolioId)
-  const performanceQuery = usePerformance(portfolioId, range)
-  const allocationQuery = useAllocation(portfolioId)
+  const summaryQuery = useSummary(PORTFOLIO_ID)
+  const performanceQuery = usePerformance(PORTFOLIO_ID, range)
+  const allocationQuery = useAllocation(PORTFOLIO_ID)
   const marketWatchQuery = useMarketWatch()
-  const holdingsQuery = useHoldings(portfolioId)
+  const holdingsQuery = useHoldings(PORTFOLIO_ID)
   const queries = [
     summaryQuery,
     performanceQuery,
